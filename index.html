@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sapiens2 Web</title>
+<meta name="description" content="Run Meta's Sapiens2 pose and body-part segmentation models on your photos, locally in the browser with WebGPU.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><span class="dot"></span><strong>Sapiens2 Web</strong><span class="where" id="backendLabel">Checking WebGPU…</span></header>
+<main>
+  <h1>Sapiens2 in your browser</h1>
+  <p class="sub">Drop, paste or pick a photo of people. Meta's Sapiens2 models estimate 308 whole-body keypoints or label 29 body parts. Everything runs on this device. Your photo is never uploaded; the only network traffic is the model download from Hugging Face.</p>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <label id="drop" tabindex="0">
+    <b>Drop a photo here, paste one, or click to choose</b>
+    <span>JPEG, PNG or WebP. Photos of one to a few people work best.</span>
+    <input id="file" type="file" accept="image/*" hidden>
+  </label>
+
+  <div class="bar">
+    <div class="seg" role="radiogroup" aria-label="Task">
+      <input type="radio" name="task" id="taskPose" value="pose" checked><label for="taskPose">Pose</label>
+      <input type="radio" name="task" id="taskSeg" value="seg"><label for="taskSeg">Body parts</label>
+    </div>
+    <button id="cameraBtn" type="button">Use camera</button>
+    <span class="spacer"></span>
+    <button id="runBtn" type="button" class="primary" disabled>Run</button>
+    <button id="downloadBtn" type="button" disabled>Download overlay</button>
+  </div>
+
+  <div id="camera" hidden>
+    <video id="video" playsinline muted></video>
+    <div class="row">
+      <button id="captureBtn" type="button" class="primary">Capture photo</button>
+      <button id="closeCameraBtn" type="button">Close camera</button>
+    </div>
+  </div>
+
+  <div class="work">
+    <div id="stageWrap">
+      <div id="stage">
+        <div id="empty">No photo yet.</div>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <h2>Models</h2>
+        <div id="models"></div>
+        <p class="small" id="cacheNote">Models are stored in this browser's cache after the first download.</p>
+        <button id="clearCacheBtn" type="button">Delete downloaded models</button>
+      </div>
+
+      <div class="panel" id="poseOptions">
+        <h2>Pose options</h2>
+        <div class="bar" style="margin:0">
+          <label class="check"><input type="checkbox" id="detect" checked> Find people first</label>
+          <label class="check"><input type="checkbox" id="flip"> Flip averaging (2x time)</label>
+          <label class="check"><input type="checkbox" id="boxes" checked> Show boxes</label>
+          <label class="check">Min score <input type="range" id="threshold" min="0" max="0.9" step="0.05" value="0.3"> <span id="thresholdValue">0.30</span></label>
+        </div>
+      </div>
+
+      <div class="panel" id="segOptions" hidden>
+        <h2>Body parts</h2>
+        <div class="bar" style="margin:0 0 8px">
+          <label class="check">Opacity <input type="range" id="opacity" min="0.1" max="1" step="0.05" value="0.6"></label>
+        </div>
+        <div id="legend"><span class="small">Run the model to see the parts it found.</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Models: <a href="https://huggingface.co/facebook/sapiens2-pose-0.4b">facebook/sapiens2-pose-0.4b</a> and
+    <a href="https://huggingface.co/facebook/sapiens2-seg-0.4b">facebook/sapiens2-seg-0.4b</a>, run from the ONNX export in
+    <a href="https://huggingface.co/WeReCooking/sapiens2-onnx">WeReCooking/sapiens2-onnx</a>. People are found with
+    <a href="https://huggingface.co/Xenova/yolos-tiny">YOLOS-tiny</a>. Sapiens2 is released by Meta under the
+    <a href="SAPIENS2-LICENSE.md">Sapiens2 License</a>, which limits how the models may be used. Read it before you use the results.
+    Source: <a href="https://github.com/pierre-mike/sapiens2-web">github.com/pierre-mike/sapiens2-web</a>.
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
